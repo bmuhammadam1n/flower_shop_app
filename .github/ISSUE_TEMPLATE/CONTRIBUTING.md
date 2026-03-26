@@ -81,7 +81,7 @@ Please include:
 
 ```bash
 # Fork and clone
-git clone https://github.com/YOUR_USERNAME/flower-shop.git
+git clone https://github.com/bmuhammadam1n/flower-shop_app.git
 cd flower-shop
 
 # Virtual environment

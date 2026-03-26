@@ -24,7 +24,7 @@ A Django-based informational shop for artificial flowers and souvenirs.
 
 ```bash
 # Clone the repository
-git clone https://github.com/YOUR_USERNAME/flower-shop.git
+git clone https://github.com/bmuhammadam1n/flower-shop_app.git
 cd flower-shop
 
 # Create virtual environment
