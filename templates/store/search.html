@@ -1,0 +1,29 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Search - Flower Shop{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1>Search Results</h1>
+    {% if query %}
+    <p>Results for: "{{ query }}"</p>
+    {% endif %}
+    
+    <div class="product-grid">
+        {% for product in products %}
+        <div class="product-card">
+            <a href="{{ product.get_absolute_url }}">
+                <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                <h3>{{ product.name }}</h3>
+                {% if product.price %}
+                <p class="price">${{ product.price }}</p>
+                {% endif %}
+            </a>
+        </div>
+        {% empty %}
+        <p>No products found.</p>
+        {% endfor %}
+    </div>
+    {% include 'store/includes/pagination.html' %}
+</div>
+{% endblock %}

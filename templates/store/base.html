@@ -1,0 +1,122 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Flower Shop{% endblock %}</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Georgia&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="navbar-brand">
+                <a href="{% url 'home' %}">
+                    <!-- If you have a logo, use this: -->
+                    <!-- <img src="{% static 'images/logo.png' %}" alt="Logo" class="logo"> -->
+                    <span class="logo-text">🌸 Flower Shop</span>
+                </a>
+            </div>
+            
+            <!-- Search Form -->
+            <form class="search-form" action="{% url 'search' %}" method="GET">
+                <input type="text" name="q" placeholder="Search products..." value="{{ request.GET.q }}">
+                <button type="submit">Search</button>
+            </form>
+            
+            <!-- Category Menu with Dropdown -->
+            <ul class="navbar-menu">
+                <li>
+                    <a href="{% url 'home' %}">Home</a>
+                </li>
+                <li>
+                    <a href="{% url 'search' %}">All Products</a>
+                </li>
+                <li>
+                    <a href="#">Categories ▾</a>
+                    <ul class="dropdown-menu">
+                        {% for category in categories %}
+                        <li><a href="{{ category.get_absolute_url }}">{{ category.name }}</a></li>
+                        {% empty %}
+                        <li><a href="{% url 'search' %}">Browse All</a></li>
+                        {% endfor %}
+                    </ul>
+                </li>
+                <li>
+                    <a href="{% url 'contact' %}">Contact</a>
+                </li>
+                {% if user.is_staff %}
+                <li class="admin-link">
+                    <a href="{% url 'admin_dashboard' %}">⚙️ Admin</a>
+                </li>
+                {% endif %}
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Messages -->
+    {% if messages %}
+    <div class="messages">
+        <div class="container">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Main Content -->
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>🌸 Flower Shop</h3>
+                    <p>Beautiful artificial flowers and handcrafted souvenirs for every occasion. Quality craftsmanship since 2024.</p>
+                </div>
+
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="{% url 'home' %}">Home</a></li>
+                        <li><a href="{% url 'search' %}">All Products</a></li>
+                        <li><a href="{% url 'contact' %}">Contact Us</a></li>
+                        {% if user.is_staff %}
+                        <li><a href="{% url 'admin_dashboard' %}">Admin Panel</a></li>
+                        {% endif %}
+                    </ul>
+                </div>
+
+                <div class="footer-section">
+                    <h4>Follow Us</h4>
+                    <div class="social-links">
+                        <a href="https://facebook.com" target="_blank" class="social-link" title="Facebook">
+                            <span class="social-icon">📘</span>
+                        </a>
+                        <a href="https://instagram.com" target="_blank" class="social-link" title="Instagram">
+                            <span class="social-icon">📷</span>
+                        </a>
+                        <a href="https://pinterest.com" target="_blank" class="social-link" title="Pinterest">
+                            <span class="social-icon">📌</span>
+                        </a>
+                        <a href="mailto:info@flowershop.com" class="social-link" title="Email">
+                            <span class="social-icon">✉️</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p>&copy; {% now "Y" %} Flower Shop. All rights reserved. | Crafted with 💝</p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

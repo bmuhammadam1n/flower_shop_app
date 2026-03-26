@@ -1,0 +1,58 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}{{ action }} Category{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="admin-header">
+        <h1>{{ action }} Category</h1>
+        <a href="{% url 'admin_dashboard' %}" class="btn btn-secondary">← Back to Dashboard</a>
+    </div>
+    
+    <div class="admin-form-wrapper">
+        <form method="POST" class="admin-form">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="name">Category Name *</label>
+                <input 
+                    type="text" 
+                    id="name" 
+                    name="name" 
+                    value="{{ category.name|default:'' }}" 
+                    required
+                    placeholder="e.g., Artificial Roses"
+                    maxlength="100"
+                >
+                <small>Must be unique</small>
+            </div>
+            
+            <div class="form-group">
+                <label for="description">Description</label>
+                <textarea 
+                    id="description" 
+                    name="description" 
+                    rows="4"
+                    placeholder="Describe this category..."
+                >{{ category.description|default:'' }}</textarea>
+            </div>
+            
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">
+                    {{ action }} Category
+                </button>
+                <a href="{% url 'admin_dashboard' %}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+// Auto-focus on name field
+document.addEventListener('DOMContentLoaded', function() {
+    const nameInput = document.getElementById('name');
+    if (nameInput) nameInput.focus();
+});
+</script>
+{% endblock %}

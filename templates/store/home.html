@@ -1,0 +1,134 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}Home - Flower Shop{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+    <div class="hero-content">
+        <h1>🌸 Welcome to Flower Shop</h1>
+        <p>Discover our exquisite collection of artificial flowers and handcrafted souvenirs. Perfect for gifts, decorations, and special occasions.</p>
+        <div class="hero-buttons">
+            <a href="{% url 'search' %}" class="btn btn-lg">Browse Collection</a>
+            <a href="{% url 'contact' %}" class="btn btn-lg btn-secondary">Contact Us</a>
+        </div>
+    </div>
+</section>
+
+<!-- About Section -->
+<section class="about-section">
+    <div class="container">
+        <div class="about-content">
+            <div class="about-text">
+                <h2>Our Story</h2>
+                <p>Founded with a passion for beauty and craftsmanship, Flower Shop brings you the finest artificial flowers and unique souvenirs. Each piece is carefully selected to ensure quality and elegance.</p>
+                <p>Whether you're looking for home decor, wedding arrangements, or thoughtful gifts, our collection offers something special for every occasion.</p>
+                
+                <div class="about-features">
+                    <div class="about-feature">
+                        <span class="icon">✨</span>
+                        <span>Premium Quality</span>
+                    </div>
+                    <div class="about-feature">
+                        <span class="icon">🎁</span>
+                        <span>Perfect Gifts</span>
+                    </div>
+                    <div class="about-feature">
+                        <span class="icon">🚚</span>
+                        <span>Fast Shipping</span>
+                    </div>
+                    <div class="about-feature">
+                        <span class="icon">💝</span>
+                        <span>Handcrafted</span>
+                    </div>
+                </div>
+            </div>
+            <div class="about-image">
+                <!-- Replace with your actual image -->
+                <img src="/static/images/about-hero.png" alt="Our Shop">
+                <!-- <img src="{% static 'images/about-hero.jpg' %}" alt="Our Shop" onerror="this.src='https://images.unsplash.com/photo-1563241527-300c2783e189?w=600&h=400&fit=crop'"> -->
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Products Section -->
+<section class="featured-section" style="padding: 60px 0;">
+    <div class="container">
+        <div class="section-header">
+            <h2>Featured Products</h2>
+            <div class="section-divider"></div>
+            <p>Handpicked favorites from our collection</p>
+        </div>
+        
+        <div class="product-grid">
+            {% for product in featured_products %}
+            <div class="product-card">
+                <a href="{{ product.get_absolute_url }}">
+                    <div class="product-card-image">
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                        {% if product.is_featured %}
+                        <span class="product-card-badge">⭐ Featured</span>
+                        {% endif %}
+                    </div>
+                    <div class="product-card-info">
+                        <p class="category">{{ product.category.name }}</p>
+                        <h3>{{ product.name }}</h3>
+                        {% if product.price %}
+                        <p class="price">${{ product.price }}</p>
+                        {% endif %}
+                    </div>
+                </a>
+            </div>
+            {% empty %}
+            <div class="container" style="text-align: center; padding: 3rem;">
+                <p style="color: var(--text-light); font-size: 1.2rem;">No featured products yet. Check back soon!</p>
+                <a href="{% url 'search' %}" class="btn" style="margin-top: 1rem;">Browse All Products</a>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div style="text-align: center; margin-top: 2rem;">
+            <a href="{% url 'search' %}" class="btn btn-secondary">View All Products</a>
+        </div>
+    </div>
+</section>
+
+<!-- Categories Section -->
+<section class="categories-section" style="padding: 60px 0; background: var(--cream-light);">
+    <div class="container">
+        <div class="section-header">
+            <h2>Shop by Category</h2>
+            <div class="section-divider"></div>
+            <p>Find exactly what you're looking for</p>
+        </div>
+        
+        <div class="category-grid">
+            {% for category in categories %}
+            <div class="category-card">
+                <a href="{{ category.get_absolute_url }}">
+                    <div class="category-card-image">
+                        {% if category.image %}
+                        <img src="{{ category.image.url }}" alt="{{ category.name }}">
+                        {% else %}
+                        <div style="height: 100%; background: linear-gradient(135deg, var(--burgundy) 0%, var(--burgundy-light) 100%); display: flex; align-items: center; justify-content: center;">
+                            <span style="color: var(--cream); font-size: 3rem;">🌸</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="category-card-info">
+                        <h3>{{ category.name }}</h3>
+                        <p style="color: var(--text-light); font-size: 0.9rem;">{{ category.products.count }} products</p>
+                    </div>
+                </a>
+            </div>
+            {% empty %}
+            <div class="container" style="text-align: center; padding: 3rem;">
+                <p style="color: var(--text-light);">No categories available yet.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

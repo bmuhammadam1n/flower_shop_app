@@ -1,0 +1,43 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}Confirm Delete{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="delete-confirm">
+        <h1>⚠️ Confirm Delete</h1>
+        
+        {% if product %}
+            <p>Are you sure you want to delete the product:</p>
+            <p class="item-name"><strong>"{{ product.name }}"</strong></p>
+            <p class="muted">This action cannot be undone.</p>
+            
+        {% elif category %}
+            <p>Are you sure you want to delete the category:</p>
+            <p class="item-name"><strong>"{{ category.name }}"</strong></p>
+            
+            {% if product_count > 0 %}
+            <div class="warning">
+                ⚠️ This category contains <strong>{{ product_count }} product(s)</strong>.
+                <br><br>
+                <small>
+                    Note: Products will NOT be deleted automatically. 
+                    They will lose their category association.
+                </small>
+            </div>
+            {% else %}
+            <p class="muted">This category is empty.</p>
+            {% endif %}
+        {% endif %}
+        
+        <form method="POST">
+            {% csrf_token %}
+            <div class="form-actions">
+                <button type="submit" class="btn btn-danger">Yes, Delete</button>
+                <a href="{% url 'admin_dashboard' %}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

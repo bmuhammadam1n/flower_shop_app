@@ -1,0 +1,27 @@
+{% if paginator.num_pages > 1 %}
+<div class="pagination">
+    <div class="pagination-container">
+        {% if page_obj.has_previous %}
+        <a href="?page=1{% if query %}&q={{ query }}{% endif %}" class="pagination-btn">
+            ← First
+        </a>
+        <a href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}" class="pagination-btn">
+            Previous
+        </a>
+        {% endif %}
+
+        <span class="pagination-info">
+            Page {{ page_obj.number }} of {{ paginator.num_pages }}
+        </span>
+
+        {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}" class="pagination-btn">
+            Next
+        </a>
+        <a href="?page={{ paginator.num_pages }}{% if query %}&q={{ query }}{% endif %}" class="pagination-btn">
+            Last →
+        </a>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
