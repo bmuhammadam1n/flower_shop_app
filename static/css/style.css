@@ -997,3 +997,43 @@ a:hover {
         font-size: 0.95rem;
     }
 }
+
+/* === Form Validation Styles === */
+.form-group .validation-message {
+    display: block;
+    font-size: 0.85rem;
+    margin-top: 0.5rem;
+    font-weight: 500;
+}
+
+.form-group input:invalid:not(:placeholder-shown) {
+    border-color: #dc3545;
+}
+
+.form-group input:valid:not(:placeholder-shown) {
+    border-color: #28a745;
+}
+
+.current-image {
+    margin-bottom: 1rem;
+    padding: 1rem;
+    background: var(--cream);
+    border-radius: 8px;
+}
+
+.current-image p {
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+    color: var(--burgundy);
+}
+
+.admin-form small {
+    display: block;
+    margin-top: 0.25rem;
+    color: var(--text-light);
+    font-size: 0.85rem;
+}
+
+.admin-form .checkbox small {
+    margin-left: 1.5rem;
+}

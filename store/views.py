@@ -3,6 +3,8 @@ from django.contrib import messages
 from django.db.models import Q
 from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import ValidationError
+from decimal import Decimal
 from .models import Product, Category, ContactMessage
 from .forms import ContactForm
 from .decorators import admin_only
@@ -122,28 +124,71 @@ def admin_dashboard(request):
 def admin_product_create(request):
     """Create a new product"""
     if request.method == 'POST':
-        name = request.POST.get('name')
+        name = request.POST.get('name', '').strip()
         category_id = request.POST.get('category')
-        description = request.POST.get('description')
-        price = request.POST.get('price')
+        description = request.POST.get('description', '').strip()
+        price = request.POST.get('price', '').strip()
         is_featured = request.POST.get('is_featured') == 'on'
         is_available = request.POST.get('is_available') == 'on'
         image = request.FILES.get('image')
         
+        # Validation
+        errors = []
+        
+        if not name:
+            errors.append('Product name is required.')
+        
+        if not category_id:
+            errors.append('Category is required.')
+        
+        # Price validation - FIX FOR NEGATIVE VALUES
+        if price:
+            try:
+                price_decimal = Decimal(price)
+                if price_decimal < 0:
+                    errors.append('Price cannot be negative. Please enter a positive number.')
+                elif price_decimal > 999999.99:
+                    errors.append('Price is too large.')
+            except:
+                errors.append('Invalid price format.')
+        else:
+            price_decimal = None
+        
+        if image:
+            # Validate image file size (max 5MB)
+            if image.size > 5 * 1024 * 1024:
+                errors.append('Image file is too large (max 5MB).')
+            
+            # Validate image type
+            valid_extensions = ['image/jpeg', 'image/png', 'image/gif', 'image/webp']
+            if image.content_type not in valid_extensions:
+                errors.append('Invalid image type. Please upload JPEG, PNG, GIF, or WebP.')
+        
+        # If errors, show them
+        if errors:
+            for error in errors:
+                messages.error(request, error)
+            categories = Category.objects.all()
+            return render(request, 'store/admin/product_form.html', {
+                'categories': categories, 
+                'action': 'Create',
+                'form_data': request.POST
+            })
+        
+        # All valid, create product
         if name and category_id:
             category = get_object_or_404(Category, id=category_id)
             Product.objects.create(
                 name=name,
                 category=category,
                 description=description,
-                price=price or None,
+                price=price_decimal,
                 is_featured=is_featured,
                 is_available=is_available,
                 image=image
             )
             messages.success(request, 'Product created successfully!')
             return redirect('admin_dashboard')
-        messages.error(request, 'Name and Category are required.')
     
     categories = Category.objects.all()
     return render(request, 'store/admin/product_form.html', {'categories': categories, 'action': 'Create'})
@@ -154,15 +199,68 @@ def admin_product_update(request, pk):
     product = get_object_or_404(Product, pk=pk)
     
     if request.method == 'POST':
-        product.name = request.POST.get('name', product.name)
-        product.category = get_object_or_404(Category, id=request.POST.get('category'))
-        product.description = request.POST.get('description', product.description)
-        product.price = request.POST.get('price') or None
-        product.is_featured = request.POST.get('is_featured') == 'on'
-        product.is_available = request.POST.get('is_available') == 'on'
+        name = request.POST.get('name', '').strip()
+        category_id = request.POST.get('category')
+        description = request.POST.get('description', '').strip()
+        price = request.POST.get('price', '').strip()
+        is_featured = request.POST.get('is_featured') == 'on'
+        is_available = request.POST.get('is_available') == 'on'
+        image = request.FILES.get('image')
         
-        if request.FILES.get('image'):
-            product.image = request.FILES['image']
+        # Validation
+        errors = []
+        
+        if not name:
+            errors.append('Product name is required.')
+        
+        if not category_id:
+            errors.append('Category is required.')
+        
+        # Price validation - FIX FOR NEGATIVE VALUES
+        if price:
+            try:
+                price_decimal = Decimal(price)
+                if price_decimal < 0:
+                    errors.append('Price cannot be negative. Please enter a positive number.')
+                elif price_decimal > 999999.99:
+                    errors.append('Price is too large.')
+            except:
+                errors.append('Invalid price format.')
+        else:
+            price_decimal = None
+        
+        if image:
+            # Validate image file size (max 5MB)
+            if image.size > 5 * 1024 * 1024:
+                errors.append('Image file is too large (max 5MB).')
+            
+            # Validate image type
+            valid_extensions = ['image/jpeg', 'image/png', 'image/gif', 'image/webp']
+            if image.content_type not in valid_extensions:
+                errors.append('Invalid image type. Please upload JPEG, PNG, GIF, or WebP.')
+        
+        # If errors, show them
+        if errors:
+            for error in errors:
+                messages.error(request, error)
+            categories = Category.objects.all()
+            return render(request, 'store/admin/product_form.html', {
+                'product': product,
+                'categories': categories,
+                'action': 'Update',
+                'form_data': request.POST
+            })
+        
+        # All valid, update product
+        product.name = name
+        product.category = get_object_or_404(Category, id=category_id)
+        product.description = description
+        product.price = price_decimal
+        product.is_featured = is_featured
+        product.is_available = is_available
+        
+        if image:
+            product.image = image
         
         product.save()
         messages.success(request, 'Product updated successfully!')
@@ -181,8 +279,9 @@ def admin_product_delete(request, pk):
     product = get_object_or_404(Product, pk=pk)
     
     if request.method == 'POST':
+        product_name = product.name
         product.delete()
-        messages.success(request, 'Product deleted successfully!')
+        messages.success(request, f'Product "{product_name}" deleted successfully!')
         return redirect('admin_dashboard')
     
     return render(request, 'store/admin/confirm_delete.html', {'product': product})
