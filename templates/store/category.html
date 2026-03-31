@@ -1,28 +1,87 @@
 {% extends 'store/base.html' %}
+{% load static %}
 
 {% block title %}{{ category.name }} - Flower Shop{% endblock %}
 
 {% block content %}
 <div class="container">
-    <h1>{{ category.name }}</h1>
-    {% if category.description %}
-    <p class="category-description">{{ category.description }}</p>
-    {% endif %}
+    <!-- Category Header -->
+    <div class="category-header" style="
+        background: linear-gradient(135deg, var(--burgundy) 0%, var(--burgundy-light) 100%);
+        color: var(--cream);
+        padding: 3rem 2rem;
+        border-radius: 12px;
+        margin: 2rem 0;
+        text-align: center;
+    ">
+        <h1 style="color: var(--cream); font-size: 2.5rem; margin-bottom: 0.5rem;">
+            {{ category.name }}
+        </h1>
+        {% if category.description %}
+        <p style="color: var(--cream-light); font-size: 1.1rem; max-width: 600px; margin: 0 auto;">
+            {{ category.description }}
+        </p>
+        {% endif %}
+        <p style="margin-top: 1rem; font-weight: 500;">
+            📦 {{ products.paginator.count }} product{{ products.paginator.count|pluralize }}
+        </p>
+    </div>
     
+    <!-- Products Grid -->
     <div class="product-grid">
         {% for product in products %}
         <div class="product-card">
             <a href="{{ product.get_absolute_url }}">
-                <img src="{{ product.image.url }}" alt="{{ product.name }}">
-                <h3>{{ product.name }}</h3>
-                {% if product.price %}
-                <p class="price">${{ product.price }}</p>
-                {% endif %}
+                <div class="product-card-image">
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                    {% if product.is_featured %}
+                    <span class="product-card-badge">⭐ Featured</span>
+                    {% endif %}
+                </div>
+                <div class="product-card-info">
+                    <p class="category">{{ product.category.name }}</p>
+                    <h3>{{ product.name }}</h3>
+                    {% if product.price %}
+                    <p class="price">${{ product.price }}</p>
+                    {% else %}
+                    <p class="price">Contact for price</p>
+                    {% endif %}
+                </div>
             </a>
         </div>
         {% empty %}
-        <p>No products in this category.</p>
+        <div class="no-products" style="
+            text-align: center;
+            padding: 4rem 2rem;
+            background: var(--white);
+            border-radius: 12px;
+            margin: 2rem 0;
+            grid-column: 1 / -1;
+        ">
+            <div style="font-size: 4rem; margin-bottom: 1rem;">🌸</div>
+            <h2 style="color: var(--burgundy); margin-bottom: 1rem;">No products yet</h2>
+            <p style="color: var(--text-light); font-size: 1.1rem; margin-bottom: 1.5rem;">
+                This category doesn't have any products yet. Check back soon!
+            </p>
+            <a href="{% url 'home' %}" class="btn">Back to Home</a>
+            <a href="{% url 'search' %}" class="btn btn-secondary" style="margin-left: 1rem;">View All Products</a>
+        </div>
         {% endfor %}
+    </div>
+    
+    <!-- Pagination -->
+    {% if products.has_other_pages %}
+    {% include 'store/includes/pagination.html' with page_obj=products query=None %}
+    {% endif %}
+    
+    <!-- Back Link -->
+    <div style="text-align: center; margin: 2rem 0;">
+        <a href="{% url 'home' %}" class="btn btn-secondary">
+            ← Back to Home
+        </a>
+        <a href="{% url 'search' %}" class="btn" style="margin-left: 1rem;">
+            Browse All Products
+        </a>
     </div>
 </div>
 {% endblock %}

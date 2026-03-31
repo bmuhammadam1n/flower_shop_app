@@ -1,35 +1,174 @@
 {% extends 'store/base.html' %}
+{% load static %}
 
 {% block title %}{{ product.name }} - Flower Shop{% endblock %}
 
 {% block content %}
-<div class="container">
-    <div class="product-detail">
-        <div class="product-image">
-            <img src="{{ product.image.url }}" alt="{{ product.name }}">
-        </div>
-        <div class="product-info">
-            <h1>{{ product.name }}</h1>
-            <p class="category">Category: <a href="{{ product.category.get_absolute_url }}">{{ product.category.name }}</a></p>
-            {% if product.price %}
-            <p class="price">${{ product.price }}</p>
-            {% endif %}
-            <p class="description">{{ product.description }}</p>
+<div class="container" style="padding: 2rem 20px;">
+    <!-- Product Detail Section -->
+    <div class="product-detail-wrapper" style="
+        background: var(--white);
+        border-radius: 12px;
+        padding: 2rem;
+        margin: 2rem 0;
+        box-shadow: var(--shadow);
+    ">
+        <div class="product-detail-grid" style="
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            align-items: start;
+        ">
+            <!-- Product Image -->
+            <div class="product-detail-image-wrapper" style="
+                position: sticky;
+                top: 100px;
+            ">
+                <div class="product-image-container" style="
+                    border-radius: 12px;
+                    overflow: hidden;
+                    box-shadow: var(--shadow);
+                ">
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}" style="
+                        width: 100%;
+                        height: auto;
+                        max-height: 600px;
+                        object-fit: cover;
+                        display: block;
+                    ">
+                </div>
+                {% if product.is_featured %}
+                <div style="
+                    display: inline-block;
+                    background: var(--gold);
+                    color: var(--burgundy);
+                    padding: 0.5rem 1rem;
+                    border-radius: 20px;
+                    font-weight: 600;
+                    margin-top: 1rem;
+                    font-size: 0.9rem;
+                ">
+                    ⭐ Featured Product
+                </div>
+                {% endif %}
+            </div>
+            
+            <!-- Product Info -->
+            <div class="product-detail-content">
+                <div class="product-category" style="margin-bottom: 1rem;">
+                    <a href="{{ product.category.get_absolute_url }}" style="
+                        display: inline-block;
+                        background: var(--cream);
+                        color: var(--burgundy);
+                        padding: 0.5rem 1rem;
+                        border-radius: 20px;
+                        font-size: 0.9rem;
+                        font-weight: 500;
+                        text-decoration: none;
+                    ">
+                        📂 {{ product.category.name }}
+                    </a>
+                </div>
+                
+                <h1 style="
+                    font-size: 2.5rem;
+                    color: var(--burgundy);
+                    margin-bottom: 1rem;
+                    line-height: 1.2;
+                ">
+                    {{ product.name }}
+                </h1>
+                
+                {% if product.price %}
+                <div class="product-price" style="
+                    font-size: 2.5rem;
+                    color: var(--burgundy);
+                    font-weight: bold;
+                    margin-bottom: 1.5rem;
+                ">
+                    ${{ product.price }}
+                </div>
+                {% else %}
+                <div class="product-price" style="
+                    font-size: 1.5rem;
+                    color: var(--text-light);
+                    margin-bottom: 1.5rem;
+                    font-style: italic;
+                ">
+                    Contact us for pricing
+                </div>
+                {% endif %}
+                
+                <div class="product-description" style="
+                    color: var(--text-light);
+                    line-height: 1.8;
+                    font-size: 1.1rem;
+                    margin-bottom: 2rem;
+                    padding: 1.5rem;
+                    background: var(--cream);
+                    border-radius: 8px;
+                    border-left: 4px solid var(--burgundy);
+                ">
+                    <h3 style="color: var(--burgundy); margin-bottom: 0.5rem; font-size: 1.2rem;">Description</h3>
+                    <p>{{ product.description|default:"No description available." }}</p>
+                </div>
+                
+                <div class="product-meta" style="
+                    padding: 1.5rem;
+                    background: var(--cream-light);
+                    border-radius: 8px;
+                    margin-bottom: 2rem;
+                ">
+                    <div style="margin-bottom: 0.75rem;">
+                        <strong style="color: var(--burgundy);">Status:</strong> 
+                        <span style="color: {% if product.is_available %}#28a745{% else %}#dc3545{% endif %}; font-weight: 500;">
+                            {% if product.is_available %}✓ In Stock{% else %}✗ Out of Stock{% endif %}
+                        </span>
+                    </div>
+                    <div>
+                        <strong style="color: var(--burgundy);">Added:</strong> 
+                        <span style="color: var(--text-light);">{{ product.created_at|date:"F d, Y" }}</span>
+                    </div>
+                </div>
+                
+                <div class="product-actions" style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                    <a href="{% url 'contact' %}?subject=Inquiry about {{ product.name|urlencode }}" class="btn btn-lg" style="flex: 1; min-width: 200px;">
+                        📩 Inquire Now
+                    </a>
+                    <a href="{% url 'search' %}" class="btn btn-secondary btn-lg" style="flex: 1; min-width: 200px;">
+                        ← Back to Products
+                    </a>
+                </div>
+            </div>
         </div>
     </div>
-
+    
+    <!-- Related Products Section -->
     {% if related_products %}
-    <section class="related-section">
-        <h2>Related Products</h2>
+    <section class="related-products" style="margin: 3rem 0;">
+        <div class="section-header" style="text-align: center; margin-bottom: 2rem;">
+            <h2 style="color: var(--burgundy); font-size: 2rem; margin-bottom: 0.5rem;">Related Products</h2>
+            <div class="section-divider" style="width: 60px; height: 3px; background: var(--burgundy); margin: 1rem auto;"></div>
+            <p style="color: var(--text-light);">You might also like these</p>
+        </div>
+        
         <div class="product-grid">
             {% for product in related_products %}
             <div class="product-card">
                 <a href="{{ product.get_absolute_url }}">
-                    <img src="{{ product.image.url }}" alt="{{ product.name }}">
-                    <h3>{{ product.name }}</h3>
-                    {% if product.price %}
-                    <p class="price">${{ product.price }}</p>
-                    {% endif %}
+                    <div class="product-card-image">
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                        {% if product.is_featured %}
+                        <span class="product-card-badge">⭐ Featured</span>
+                        {% endif %}
+                    </div>
+                    <div class="product-card-info">
+                        <p class="category">{{ product.category.name }}</p>
+                        <h3>{{ product.name }}</h3>
+                        {% if product.price %}
+                        <p class="price">${{ product.price }}</p>
+                        {% endif %}
+                    </div>
                 </a>
             </div>
             {% endfor %}

@@ -337,7 +337,7 @@ a:hover {
 /* ==================== PRODUCT GRID ==================== */
 .product-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
     gap: 2rem;
     margin: 2rem 0;
 }
@@ -349,6 +349,9 @@ a:hover {
     box-shadow: var(--shadow);
     transition: all 0.3s ease;
     border: 1px solid var(--cream-dark);
+    display: flex;
+    flex-direction: column;
+    height: 100%;
 }
 
 .product-card:hover {
@@ -358,13 +361,16 @@ a:hover {
 
 .product-card a {
     color: inherit;
+    text-decoration: none;
     display: block;
+    height: 100%;
 }
 
 .product-card-image {
     position: relative;
     overflow: hidden;
-    height: 280px;
+    height: 300px;
+    flex-shrink: 0;
 }
 
 .product-card-image img {
@@ -388,30 +394,83 @@ a:hover {
     border-radius: 20px;
     font-size: 0.8rem;
     font-weight: 600;
+    z-index: 1;
 }
 
 .product-card-info {
     padding: 1.5rem;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
 }
 
 .product-card-info h3 {
     font-size: 1.2rem;
     margin-bottom: 0.5rem;
     color: var(--text-dark);
+    font-weight: 600;
 }
 
 .product-card-info .category {
     color: var(--burgundy);
     font-size: 0.9rem;
     margin-bottom: 0.5rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 500;
 }
 
 .product-card-info .price {
     color: var(--burgundy);
     font-size: 1.4rem;
     font-weight: bold;
+    margin-top: 0.5rem;
 }
 
+/* ==================== RESPONSIVE PRODUCT GRID ==================== */
+@media (max-width: 992px) {
+    .product-grid {
+        gap: 1.5rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .product-grid {
+        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+        gap: 1.5rem;
+    }
+    
+    .product-card-image {
+        height: 250px;
+    }
+    
+    .product-card-info {
+        padding: 1.2rem;
+    }
+    
+    .product-card-info h3 {
+        font-size: 1.1rem;
+    }
+    
+    .product-card-info .price {
+        font-size: 1.2rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .product-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .product-card-image {
+        height: 280px;
+    }
+    
+    .product-card-info {
+        padding: 1rem;
+    }
+}
 /* ==================== CATEGORY GRID ==================== */
 .category-grid {
     display: grid;
@@ -1036,4 +1095,195 @@ a:hover {
 
 .admin-form .checkbox small {
     margin-left: 1.5rem;
+}
+
+/* === Fix Product Grid Layout === */
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 2rem;
+    margin: 2rem 0;
+}
+
+/* Ensure product cards maintain aspect ratio */
+.product-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.product-card-image {
+    position: relative;
+    overflow: hidden;
+    height: 300px;
+    flex-shrink: 0;
+}
+
+.product-card-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.product-card-info {
+    padding: 1.5rem;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+/* === Fix Product Detail Page === */
+.product-detail-wrapper {
+    max-width: 1200px;
+    margin: 2rem auto;
+}
+
+.product-detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    align-items: start;
+}
+
+.product-detail-image-wrapper {
+    position: sticky;
+    top: 100px;
+}
+
+.product-image-container {
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    background: var(--cream);
+}
+
+.product-image-container img {
+    width: 100%;
+    height: auto;
+    max-height: 600px;
+    object-fit: contain;
+    display: block;
+}
+
+.product-detail-content {
+    padding: 1rem 0;
+}
+
+.product-detail-content h1 {
+    font-size: 2.5rem;
+    color: var(--burgundy);
+    margin-bottom: 1rem;
+    line-height: 1.2;
+}
+
+.product-detail-content .product-price {
+    font-size: 2.5rem;
+    color: var(--burgundy);
+    font-weight: bold;
+    margin-bottom: 1.5rem;
+}
+
+.product-detail-content .product-description {
+    color: var(--text-light);
+    line-height: 1.8;
+    font-size: 1.1rem;
+    margin-bottom: 2rem;
+    padding: 1.5rem;
+    background: var(--cream);
+    border-radius: 8px;
+    border-left: 4px solid var(--burgundy);
+}
+
+/* === Responsive Fixes === */
+@media (max-width: 992px) {
+    .product-detail-grid {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+    }
+    
+    .product-detail-image-wrapper {
+        position: relative;
+        top: 0;
+    }
+    
+    .product-image-container img {
+        max-height: 400px;
+    }
+    
+    .product-detail-content h1 {
+        font-size: 2rem;
+    }
+    
+    .product-detail-content .product-price {
+        font-size: 2rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .product-grid {
+        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+        gap: 1.5rem;
+    }
+    
+    .product-card-image {
+        height: 250px;
+    }
+    
+    .product-detail-content h1 {
+        font-size: 1.8rem;
+    }
+    
+    .product-detail-content .product-price {
+        font-size: 1.8rem;
+    }
+    
+    .product-actions {
+        flex-direction: column;
+    }
+    
+    .product-actions .btn {
+        width: 100%;
+    }
+}
+
+@media (max-width: 480px) {
+    .product-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .product-card-image {
+        height: 280px;
+    }
+    
+    .product-image-container img {
+        max-height: 300px;
+    }
+}
+
+/* === Search Page Improvements === */
+.search-header {
+    text-align: center;
+    padding: 2rem 0;
+}
+
+.search-header h1 {
+    color: var(--burgundy);
+    font-size: 2.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.search-header p {
+    color: var(--text-light);
+    font-size: 1.1rem;
+}
+
+.result-count {
+    margin-top: 0.5rem;
+    font-weight: 500;
+    color: var(--burgundy);
+}
+
+.no-results {
+    grid-column: 1 / -1;
 }
