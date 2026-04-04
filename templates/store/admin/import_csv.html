@@ -1,0 +1,451 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}Import Products - Admin{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Page Header -->
+    <div class="admin-header">
+        <h1>📊 Import Products from CSV</h1>
+        <a href="{% url 'admin_dashboard' %}" class="btn btn-secondary">← Back to Dashboard</a>
+    </div>
+
+    <!-- Info Box -->
+    <div class="info-box">
+        <h3>📋 CSV Format Requirements</h3>
+        <div class="columns-grid">
+            <div class="column">
+                <h4>Required Columns:</h4>
+                <ul>
+                    <li><strong>name</strong> - Product name</li>
+                    <li><strong>category_name</strong> - Category name</li>
+                </ul>
+            </div>
+            <div class="column">
+                <h4>Optional Columns:</h4>
+                <ul>
+                    <li><strong>description</strong> - Product description</li>
+                    <li><strong>price</strong> - Price (positive number)</li>
+                    <li><strong>is_featured</strong> - True/False</li>
+                    <li><strong>is_available</strong> - True/False</li>
+                    <li><strong>image_url</strong> - Public URL to image</li>
+                    <li><strong>slug</strong> - Auto-generated if empty</li>
+                </ul>
+            </div>
+        </div>
+        <div class="action-buttons">
+            <a href="{% url 'download_csv_template' %}" class="btn btn-primary">
+                📥 Download Sample Template
+            </a>
+            <a href="{% url 'export_products_csv' %}" class="btn btn-secondary">
+                📤 Export Current Products
+            </a>
+        </div>
+    </div>
+
+    <!-- Import Form -->
+    <div class="admin-form-wrapper">
+        <form method="POST" enctype="multipart/form-data" class="admin-form">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="csv_file">CSV File *</label>
+                <input 
+                    type="file" 
+                    id="csv_file" 
+                    name="csv_file" 
+                    accept=".csv"
+                    required
+                    class="file-input"
+                >
+                <small>Only .csv files accepted (not Excel .xlsx). Save as UTF-8 encoding.</small>
+            </div>
+
+            <div class="form-group checkbox-group">
+                <label class="checkbox-label">
+                    <input type="checkbox" name="create_categories" checked>
+                    <span>Create categories if they don't exist</span>
+                </label>
+                <small>If unchecked, import will fail for non-existent categories</small>
+            </div>
+
+            <div class="form-group checkbox-group">
+                <label class="checkbox-label">
+                    <input type="checkbox" name="skip_images" checked>
+                    <span>Skip image download (import without images)</span>
+                </label>
+                <small>Check this if your CSV doesn't have image URLs. You can add images later manually.</small>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary btn-large">
+                    📤 Import Products
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Success/Error Messages from Django -->
+    {% if messages %}
+    <div class="messages-section">
+        {% for message in messages %}
+        <div class="message-box message-{{ message.tags }}">
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Import Errors from Session -->
+    {% if request.session.import_errors %}
+    <div class="import-errors">
+        <h3>⚠️ Import Errors</h3>
+        <ul>
+            {% for error in request.session.import_errors %}
+            <li>{{ error }}</li>
+            {% endfor %}
+        </ul>
+        {% if request.session.import_errors|length >= 20 %}
+        <p class="note">Showing first 20 errors. Check server logs for more.</p>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <!-- Help Box - Common Issues -->
+    <div class="help-box">
+        <h3>🔍 Common Issues & Solutions</h3>
+        
+        <div class="help-item">
+            <strong>❌ Products not importing?</strong>
+            <ul>
+                <li>Check that <strong>name</strong> and <strong>category_name</strong> columns exist (exact spelling)</li>
+                <li>Make sure CSV is saved as <strong>UTF-8</strong> encoding</li>
+                <li>Check for empty rows or special characters</li>
+                <li>Open CSV in a text editor to verify format</li>
+            </ul>
+        </div>
+        
+        <div class="help-item">
+            <strong>❌ Category not found?</strong>
+            <ul>
+                <li>Enable <strong>"Create categories if they don't exist"</strong> checkbox</li>
+                <li>Or create categories first in admin panel</li>
+                <li>Category names are case-insensitive</li>
+            </ul>
+        </div>
+        
+        <div class="help-item">
+            <strong>❌ Images not importing?</strong>
+            <ul>
+                <li>Image URLs must be <strong>publicly accessible</strong> (not localhost)</li>
+                <li>Enable <strong>"Skip image download"</strong> if you don't have URLs</li>
+                <li>Add images manually after import</li>
+            </ul>
+        </div>
+        
+        <div class="help-item">
+            <strong>✅ Quick Test Steps:</strong>
+            <ol>
+                <li>Download the template using the button above</li>
+                <li>Fill in just 2-3 products for testing</li>
+                <li>Leave image_url column empty</li>
+                <li>Make sure "Create categories" is checked</li>
+                <li>Make sure "Skip images" is checked</li>
+                <li>Try import again</li>
+            </ol>
+        </div>
+    </div>
+
+    <!-- Sample CSV Preview -->
+    <div class="sample-box">
+        <h3>📝 Sample CSV Format</h3>
+        <pre class="code-preview">name,category_name,description,price,is_featured,is_available,image_url,slug
+Artificial Rose Bouquet,Roses,Beautiful handmade artificial rose bouquet,29.99,True,True,,artificial-rose-bouquet
+Ceramic Vase,Keramika,Hand-painted ceramic vase,45.00,False,True,,ceramic-vase
+Silk Tulips,Tulips,Premium silk tulips in assorted colors,19.99,True,True,,silk-tulips</pre>
+    </div>
+</div>
+
+<style>
+/* Import Page Specific Styles */
+.info-box {
+    background: var(--cream);
+    border-left: 4px solid var(--burgundy);
+    padding: 2rem;
+    border-radius: 8px;
+    margin-bottom: 2rem;
+}
+
+.info-box h3 {
+    color: var(--burgundy);
+    margin-bottom: 1.5rem;
+    font-size: 1.3rem;
+}
+
+.info-box h4 {
+    color: var(--text-dark);
+    font-size: 1rem;
+    margin-bottom: 0.75rem;
+}
+
+.columns-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    margin-bottom: 1.5rem;
+}
+
+.column ul {
+    color: var(--text-light);
+    margin-left: 1.5rem;
+    line-height: 2;
+}
+
+.column li {
+    margin-bottom: 0.25rem;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.admin-form-wrapper {
+    max-width: 700px;
+    margin: 0 auto;
+}
+
+.admin-form {
+    background: var(--white);
+    padding: 2.5rem;
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+}
+
+.file-input {
+    width: 100%;
+    padding: 1rem;
+    border: 2px dashed var(--burgundy);
+    border-radius: 8px;
+    background: var(--cream-light);
+    cursor: pointer;
+}
+
+.file-input:hover {
+    background: var(--cream);
+}
+
+.checkbox-group {
+    margin-bottom: 1.5rem;
+}
+
+.checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-weight: 600;
+    color: var(--text-dark);
+    cursor: pointer;
+}
+
+.checkbox-label input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+}
+
+.messages-section {
+    margin: 2rem 0;
+}
+
+.message-box {
+    padding: 1rem 1.5rem;
+    border-radius: 8px;
+    margin-bottom: 1rem;
+    font-weight: 500;
+}
+
+.message-success {
+    background: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+.message-error {
+    background: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}
+
+.message-warning {
+    background: #fff3cd;
+    color: #856404;
+    border: 1px solid #ffeaa7;
+}
+
+.message-info {
+    background: #d1ecf1;
+    color: #0c5460;
+    border: 1px solid #bee5eb;
+}
+
+.import-errors {
+    background: #f8d7da;
+    border: 1px solid #f5c6cb;
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin-top: 2rem;
+}
+
+.import-errors h3 {
+    color: #721c24;
+    margin-bottom: 1rem;
+}
+
+.import-errors ul {
+    color: #721c24;
+    margin-left: 1.5rem;
+}
+
+.import-errors li {
+    margin-bottom: 0.5rem;
+    line-height: 1.5;
+}
+
+.import-errors .note {
+    color: #721c24;
+    font-style: italic;
+    margin-top: 1rem;
+    font-size: 0.9rem;
+}
+
+.help-box {
+    background: var(--cream-light);
+    border-radius: 8px;
+    padding: 2rem;
+    margin-top: 2rem;
+}
+
+.help-box h3 {
+    color: var(--burgundy);
+    margin-bottom: 1.5rem;
+}
+
+.help-item {
+    margin-bottom: 1.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--cream-dark);
+}
+
+.help-item:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+}
+
+.help-item strong {
+    color: var(--burgundy);
+    display: block;
+    margin-bottom: 0.75rem;
+}
+
+.help-item ul,
+.help-item ol {
+    color: var(--text-light);
+    margin-left: 1.5rem;
+    line-height: 2;
+}
+
+.help-item li {
+    margin-bottom: 0.25rem;
+}
+
+.sample-box {
+    background: var(--white);
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin-top: 2rem;
+    border: 1px solid var(--cream-dark);
+}
+
+.sample-box h3 {
+    color: var(--burgundy);
+    margin-bottom: 1rem;
+}
+
+.code-preview {
+    background: #2d2d2d;
+    color: #f8f8f2;
+    padding: 1.5rem;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-family: 'Courier New', monospace;
+    font-size: 0.9rem;
+    line-height: 1.6;
+}
+
+.btn-large {
+    padding: 1rem 2rem;
+    font-size: 1.1rem;
+}
+
+@media (max-width: 768px) {
+    .columns-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+    
+    .action-buttons {
+        flex-direction: column;
+    }
+    
+    .admin-form {
+        padding: 1.5rem;
+    }
+    
+    .help-box {
+        padding: 1.5rem;
+    }
+}
+</style>
+
+<script>
+// Clear session errors after page load (optional - remove if you want to keep them)
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('Import page loaded');
+    
+    // File input validation
+    const fileInput = document.getElementById('csv_file');
+    if (fileInput) {
+        fileInput.addEventListener('change', function() {
+            const file = this.files[0];
+            if (file) {
+                if (!file.name.endsWith('.csv')) {
+                    alert('⚠️ Please select a .csv file (not Excel or other format)');
+                    this.value = '';
+                } else if (file.size > 10 * 1024 * 1024) {
+                    alert('⚠️ File is too large. Maximum size is 10MB');
+                    this.value = '';
+                } else {
+                    console.log(`✓ File selected: ${file.name} (${(file.size / 1024).toFixed(2)} KB)`);
+                }
+            }
+        });
+    }
+    
+    // Auto-hide success messages after 10 seconds
+    const successMessages = document.querySelectorAll('.message-success');
+    successMessages.forEach(function(msg) {
+        setTimeout(function() {
+            msg.style.opacity = '0';
+            msg.style.transition = 'opacity 0.5s';
+            setTimeout(function() {
+                msg.style.display = 'none';
+            }, 500);
+        }, 10000);
+    });
+});
+</script>
+{% endblock %}

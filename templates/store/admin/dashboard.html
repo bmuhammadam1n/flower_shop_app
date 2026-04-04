@@ -23,10 +23,13 @@
     </div>
 
     <!-- Quick Actions -->
-    <div class="admin-actions">
-        <a href="{% url 'admin_product_create' %}" class="btn btn-primary">+ Add Product</a>
-        <a href="{% url 'admin_category_create' %}" class="btn btn-primary">+ Add Category</a>
-    </div>
+<!-- Add this to the Quick Actions section -->
+<div class="admin-actions">
+    <a href="{% url 'admin_product_create' %}" class="btn btn-primary">+ Add Product</a>
+    <a href="{% url 'admin_category_create' %}" class="btn btn-primary">+ Add Category</a>
+    <a href="{% url 'import_products_csv' %}" class="btn btn-secondary">📊 Import CSV</a>
+    <a href="{% url 'export_products_csv' %}" class="btn btn-secondary">📥 Export CSV</a>
+</div>
 
     <!-- Products Table -->
     <section class="admin-section">

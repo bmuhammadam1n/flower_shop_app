@@ -1287,3 +1287,67 @@ a:hover {
 .no-results {
     grid-column: 1 / -1;
 }
+
+/* === CSV Import/Export Styles === */
+.info-box {
+    background: var(--cream);
+    border-left: 4px solid var(--burgundy);
+    padding: 1.5rem;
+    border-radius: 8px;
+    margin-bottom: 2rem;
+}
+
+.info-box h3 {
+    color: var(--burgundy);
+    margin-bottom: 1rem;
+}
+
+.info-box h4 {
+    color: var(--text-dark);
+    font-size: 1rem;
+}
+
+.info-box ul {
+    color: var(--text-light);
+    margin-left: 1.5rem;
+}
+
+.tips-box {
+    background: var(--cream-light);
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin-top: 2rem;
+}
+
+.tips-box h3 {
+    color: var(--burgundy);
+    margin-bottom: 1rem;
+}
+
+.tips-box ul {
+    color: var(--text-light);
+    line-height: 2;
+    margin-left: 1.5rem;
+}
+
+.import-errors {
+    background: #f8d7da;
+    border: 1px solid #f5c6cb;
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin-top: 2rem;
+}
+
+.import-errors h3 {
+    color: #721c24;
+    margin-bottom: 1rem;
+}
+
+.import-errors ul {
+    color: #721c24;
+    margin-left: 1.5rem;
+}
+
+.import-errors li {
+    margin-bottom: 0.5rem;
+}

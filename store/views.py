@@ -4,10 +4,17 @@ from django.db.models import Q
 from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 from .models import Product, Category, ContactMessage
 from .forms import ContactForm
 from .decorators import admin_only
+import csv
+import io
+import requests
+from django.http import HttpResponse
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.core.files.base import ContentFile
+import os
 
 # ==================== PUBLIC VIEWS ====================
 
@@ -108,6 +115,10 @@ def contact(request):
 @admin_only
 def admin_dashboard(request):
     """Admin dashboard with stats"""
+    # Clear import errors after viewing
+    if 'import_errors' in request.session:
+        del request.session['import_errors']
+    
     products = Product.objects.all()
     categories = Category.objects.all()
     context = {
@@ -356,3 +367,290 @@ def admin_category_delete(request, pk):
         'product_count': product_count,
         'type': 'category'
     })
+
+
+# ==================== CSV IMPORT/EXPORT VIEWS ====================
+
+@admin_only
+def export_products_csv(request):
+    """Export all products to CSV file"""
+    products = Product.objects.select_related('category').all()
+    
+    response = HttpResponse(content_type='text/csv')
+    response['Content-Disposition'] = 'attachment; filename="products_export.csv"'
+    
+    writer = csv.writer(response)
+    
+    # Header row
+    writer.writerow([
+        'name',
+        'category_name',  # Category name (not ID for readability)
+        'description',
+        'price',
+        'is_featured',
+        'is_available',
+        'image_url',  # We'll export the URL, not the file
+        'slug'
+    ])
+    
+    # Data rows
+    for product in products:
+        writer.writerow([
+            product.name,
+            product.category.name,
+            product.description,
+            product.price if product.price else '',
+            'True' if product.is_featured else 'False',
+            'True' if product.is_available else 'False',
+            request.build_absolute_uri(product.image.url) if product.image else '',
+            product.slug
+        ])
+    
+    messages.success(request, f'Exported {products.count()} products successfully!')
+    return response
+
+
+
+@admin_only
+def import_products_csv(request):
+    """Import products from CSV file - DEBUG VERSION"""
+    if request.method == 'POST':
+        csv_file = request.FILES.get('csv_file')
+        create_categories = request.POST.get('create_categories') == 'on'
+        skip_images = request.POST.get('skip_images') == 'on'
+        
+        debug_messages = []
+        
+        if not csv_file:
+            messages.error(request, '❌ Please select a CSV file.')
+            return redirect('import_products_csv')
+        
+        debug_messages.append(f"✓ File received: {csv_file.name}")
+        debug_messages.append(f"✓ File size: {csv_file.size} bytes")
+        
+        # Validate file type
+        if not csv_file.name.endswith('.csv'):
+            messages.error(request, '❌ Please upload a CSV file (not Excel or other format).')
+            return redirect('import_products_csv')
+        
+        # Decode file
+        try:
+            decoded_file = csv_file.read().decode('utf-8')
+            io_string = io.StringIO(decoded_file)
+            reader = csv.DictReader(io_string)
+            debug_messages.append(f"✓ File decoded successfully")
+            debug_messages.append(f"✓ CSV columns: {reader.fieldnames}")
+        except Exception as e:
+            messages.error(request, f'❌ Error reading CSV file: {str(e)}')
+            return redirect('import_products_csv')
+        
+        # Validate required columns
+        required_columns = ['name', 'category_name']
+        if not reader.fieldnames:
+            messages.error(request, '❌ CSV file is empty or invalid.')
+            return redirect('import_products_csv')
+        
+        missing_columns = [col for col in required_columns if col not in reader.fieldnames]
+        if missing_columns:
+            messages.error(request, f'❌ Missing required columns: {", ".join(missing_columns)}')
+            messages.info(request, f'ℹ️ Available columns: {", ".join(reader.fieldnames)}')
+            return redirect('import_products_csv')
+        
+        debug_messages.append(f"✓ All required columns present")
+        
+        # Count total rows
+        rows = list(reader)
+        total_rows = len(rows)
+        debug_messages.append(f"✓ Total rows to process: {total_rows}")
+        
+        if total_rows == 0:
+            messages.error(request, '❌ CSV file has no data rows (only header).')
+            return redirect('import_products_csv')
+        
+        # Process rows
+        success_count = 0
+        error_count = 0
+        errors = []
+        
+        for row_num, row in enumerate(rows, start=2):  # Start at 2 (header is row 1)
+            try:
+                debug_messages.append(f"\n--- Processing Row {row_num} ---")
+                
+                # Validate name
+                name = row.get('name', '').strip()
+                if not name:
+                    errors.append(f'Row {row_num}: Product name is required.')
+                    error_count += 1
+                    debug_messages.append(f"✗ Error: Name is empty")
+                    continue
+                
+                debug_messages.append(f"✓ Name: {name}")
+                
+                # Validate category
+                category_name = row.get('category_name', '').strip()
+                if not category_name:
+                    errors.append(f'Row {row_num}: Category name is required for "{name}".')
+                    error_count += 1
+                    debug_messages.append(f"✗ Error: Category is empty")
+                    continue
+                
+                debug_messages.append(f"✓ Category: {category_name}")
+                
+                # Get or create category
+                try:
+                    category = Category.objects.get(name__iexact=category_name)
+                    debug_messages.append(f"✓ Category found (ID: {category.id})")
+                except Category.DoesNotExist:
+                    if create_categories:
+                        category = Category.objects.create(
+                            name=category_name,
+                            description=f'Auto-created category for {category_name}'
+                        )
+                        debug_messages.append(f"✓ Category created (ID: {category.id})")
+                        messages.info(request, f'Created new category: {category_name}')
+                    else:
+                        errors.append(f'Row {row_num}: Category "{category_name}" not found. Enable "Create categories if not exist" to auto-create.')
+                        error_count += 1
+                        debug_messages.append(f"✗ Error: Category not found and auto-create disabled")
+                        continue
+                
+                # Validate price
+                price_str = row.get('price', '').strip()
+                price = None
+                if price_str:
+                    try:
+                        price = Decimal(price_str)
+                        if price < 0:
+                            errors.append(f'Row {row_num}: Negative price not allowed for "{name}".')
+                            error_count += 1
+                            debug_messages.append(f"✗ Error: Negative price {price}")
+                            continue
+                        debug_messages.append(f"✓ Price: ${price}")
+                    except InvalidOperation:
+                        errors.append(f'Row {row_num}: Invalid price format "{price_str}" for "{name}".')
+                        error_count += 1
+                        debug_messages.append(f"✗ Error: Invalid price format")
+                        continue
+                else:
+                    debug_messages.append(f"✓ Price: Not set (optional)")
+                
+                # Handle image
+                image = None
+                image_url = row.get('image_url', '').strip()
+                if image_url and not skip_images:
+                    try:
+                        debug_messages.append(f"✓ Attempting to download image from: {image_url[:50]}...")
+                        response = requests.get(image_url, timeout=10)
+                        if response.status_code == 200:
+                            filename = os.path.basename(image_url.split('?')[0])
+                            if not filename.endswith(('.jpg', '.jpeg', '.png', '.gif', '.webp')):
+                                filename = f'{name.replace(" ", "_")[:50]}.jpg'
+                            
+                            image = SimpleUploadedFile(
+                                filename,
+                                ContentFile(response.content).read(),
+                                content_type='image/jpeg'
+                            )
+                            debug_messages.append(f"✓ Image downloaded successfully")
+                        else:
+                            debug_messages.append(f"⚠ Image download failed (status: {response.status_code})")
+                    except Exception as e:
+                        debug_messages.append(f"⚠ Image download error: {str(e)}")
+                        errors.append(f'Row {row_num}: Could not download image for "{name}". Image skipped.')
+                else:
+                    if image_url and skip_images:
+                        debug_messages.append(f"⚠ Image URL present but skip_images enabled")
+                    elif not image_url:
+                        debug_messages.append(f"✓ No image URL provided")
+                
+                # Check for duplicate
+                if Product.objects.filter(name__iexact=name, category=category).exists():
+                    errors.append(f'Row {row_num}: Product "{name}" already exists in category "{category_name}". Skipped.')
+                    error_count += 1
+                    debug_messages.append(f"✗ Error: Duplicate product")
+                    continue
+                
+                # Create product
+                Product.objects.create(
+                    name=name,
+                    category=category,
+                    description=row.get('description', '').strip(),
+                    price=price,
+                    is_featured=row.get('is_featured', '').strip().lower() == 'true',
+                    is_available=row.get('is_available', '').strip().lower() == 'true',
+                    image=image
+                )
+                
+                success_count += 1
+                debug_messages.append(f"✓ Product created successfully!")
+                
+            except Exception as e:
+                errors.append(f'Row {row_num}: Unexpected error - {str(e)}')
+                error_count += 1
+                debug_messages.append(f"✗ Unexpected error: {str(e)}")
+                import traceback
+                debug_messages.append(traceback.format_exc())
+        
+        # Show results
+        if success_count > 0:
+            messages.success(request, f'✅ Successfully imported {success_count} product(s)!')
+        
+        if error_count > 0:
+            messages.warning(request, f'⚠️ {error_count} row(s) had errors.')
+        
+        # Store errors in session for display
+        if errors:
+            request.session['import_errors'] = errors[:20]  # Limit to 20 errors
+        
+        # Store debug messages for admin to review (optional)
+        # request.session['import_debug'] = debug_messages[-50:]  # Last 50 messages
+        
+        return redirect('import_products_csv')
+    
+    return render(request, 'store/admin/import_csv.html')
+
+
+@admin_only
+def download_csv_template(request):
+    """Download a sample CSV template"""
+    response = HttpResponse(content_type='text/csv')
+    response['Content-Disposition'] = 'attachment; filename="products_import_template.csv"'
+    
+    writer = csv.writer(response)
+    
+    # Header row
+    writer.writerow([
+        'name',
+        'category_name',
+        'description',
+        'price',
+        'is_featured',
+        'is_available',
+        'image_url',
+        'slug'
+    ])
+    
+    # Sample rows
+    writer.writerow([
+        'Artificial Rose Bouquet',
+        'Roses',
+        'Beautiful handmade artificial rose bouquet with 12 stems',
+        '29.99',
+        'True',
+        'True',
+        'https://example.com/rose-bouquet.jpg',
+        'artificial-rose-bouquet'
+    ])
+    
+    writer.writerow([
+        'Ceramic Vase',
+        'Keramika',
+        'Hand-painted ceramic vase, perfect for flowers',
+        '45.00',
+        'False',
+        'True',
+        '',
+        'ceramic-vase'
+    ])
+    
+    return response

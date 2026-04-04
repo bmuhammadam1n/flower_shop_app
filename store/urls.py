@@ -22,4 +22,8 @@ urlpatterns = [
     path('admin-panel/categories/<int:pk>/delete/', views.admin_category_delete, name='admin_category_delete'),
 
     path('contact/', views.contact, name='contact'),
+
+    path('admin-panel/export-csv/', views.export_products_csv, name='export_products_csv'),
+    path('admin-panel/import-csv/', views.import_products_csv, name='import_products_csv'),
+    path('admin-panel/download-template/', views.download_csv_template, name='download_csv_template'),
 ]
