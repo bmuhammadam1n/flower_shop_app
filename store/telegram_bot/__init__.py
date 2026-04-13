@@ -1,7 +1,7 @@
 # Telegram Bot Configuration
 
 # Replace with your actual bot token from BotFather
-TELEGRAM_BOT_TOKEN = "8209937028:AAGYXVYvWBJ_rWTfLl9_ELKK43uAJAVwxHE"
+TELEGRAM_BOT_TOKEN = ""
 
 # Bot commands list
 BOT_COMMANDS = {
