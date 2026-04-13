@@ -11,10 +11,11 @@ from .decorators import admin_only
 import csv
 import io
 import requests
-from django.http import HttpResponse
+from django.http import HttpResponse,JsonResponse
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.files.base import ContentFile
 import os
+from django.http import JsonResponse
 
 # ==================== PUBLIC VIEWS ====================
 
@@ -654,3 +655,126 @@ def download_csv_template(request):
     ])
     
     return response
+
+
+# ==================== TELEGRAM MINI APP API ====================
+
+# def telegram_mini_app_categories(request):
+#     """API: Get all categories for Telegram Mini App"""
+#     categories = Category.objects.all().order_by('name')
+#     data = []
+    
+#     for cat in categories:
+#         data.append({
+#             'id': cat.id,
+#             'name': cat.name,
+#             'slug': cat.slug,
+#             'product_count': cat.products.filter(is_available=True).count(),
+#             'url': request.build_absolute_uri(cat.get_absolute_url())
+#         })
+    
+#     return JsonResponse({'categories': data})
+
+
+# def telegram_mini_app_products(request):
+#     """API: Get products for Telegram Mini App"""
+#     category_slug = request.GET.get('category')
+    
+#     products = Product.objects.filter(is_available=True).order_by('-created_at')[:50]
+    
+#     if category_slug:
+#         products = products.filter(category__slug=category_slug)
+    
+#     data = []
+#     for product in products:
+#         data.append({
+#             'id': product.id,
+#             'name': product.name,
+#             'slug': product.slug,
+#             'category': product.category.name,
+#             'price': str(product.price) if product.price else None,
+#             'image': request.build_absolute_uri(product.image.url) if product.image else None,
+#             'url': request.build_absolute_uri(product.get_absolute_url())
+#         })
+    
+#     return JsonResponse({'products': data})
+
+
+# def telegram_mini_app_product(request, slug):
+#     """API: Get single product for Telegram Mini App"""
+#     try:
+#         product = Product.objects.get(slug=slug, is_available=True)
+#         data = {
+#             'id': product.id,
+#             'name': product.name,
+#             'description': product.description,
+#             'category': product.category.name,
+#             'price': str(product.price) if product.price else None,
+#             'image': request.build_absolute_uri(product.image.url) if product.image else None,
+#             'is_featured': product.is_featured
+#         }
+#         return JsonResponse(data)
+#     except Product.DoesNotExist:
+#         return JsonResponse({'error': 'Product not found'}, status=404)
+
+
+# ==================== TELEGRAM API VIEWS ====================
+
+
+def telegram_mini_app_categories(request):
+    """API: Get all categories"""
+    categories = Category.objects.all().order_by('name')
+    data = []
+    
+    for cat in categories:
+        data.append({
+            'id': cat.id,
+            'name': cat.name,
+            'slug': cat.slug,
+            'product_count': cat.products.filter(is_available=True).count(),
+            'url': request.build_absolute_uri(cat.get_absolute_url())
+        })
+    
+    return JsonResponse({'categories': data})
+
+
+def telegram_mini_app_products(request):
+    """API: Get products"""
+    category_slug = request.GET.get('category')
+    
+    products = Product.objects.filter(is_available=True).order_by('-created_at')[:50]
+    
+    if category_slug:
+        products = products.filter(category__slug=category_slug)
+    
+    data = []
+    for product in products:
+        data.append({
+            'id': product.id,
+            'name': product.name,
+            'slug': product.slug,
+            'category': product.category.name,
+            'price': str(product.price) if product.price else None,
+            'image': request.build_absolute_uri(product.image.url) if product.image else None,
+            'url': request.build_absolute_uri(product.get_absolute_url())
+        })
+    
+    return JsonResponse({'products': data})
+
+
+def telegram_mini_app_product(request, slug):
+    """API: Get single product"""
+    try:
+        product = Product.objects.get(slug=slug, is_available=True)
+        data = {
+            'id': product.id,
+            'name': product.name,
+            'description': product.description,
+            'category': product.category.name,
+            'price': str(product.price) if product.price else None,
+            'image': request.build_absolute_uri(product.image.url) if product.image else None,
+            'is_featured': product.is_featured
+        }
+        return JsonResponse(data)
+    except Product.DoesNotExist:
+        return JsonResponse({'error': 'Product not found'}, status=404)

@@ -3,11 +3,47 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>{% block title %}Flower Shop{% endblock %}</title>
+    
+    <!-- Telegram WebApp SDK (Add this) -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Georgia&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    
+    <!-- Telegram Theme Integration (Add this) -->
+    <script>
+        // Initialize Telegram WebApp
+        const tg = window.Telegram.WebApp;
+        
+        // Tell Telegram the app is ready
+        tg.ready();
+        
+        // Expand to full height
+        tg.expand();
+        
+        // Apply Telegram theme colors to CSS variables
+        document.documentElement.style.setProperty('--tg-theme-bg-color', tg.themeParams.bg_color || '#FDFBD4');
+        document.documentElement.style.setProperty('--tg-theme-text-color', tg.themeParams.text_color || '#2d2d2d');
+        document.documentElement.style.setProperty('--tg-theme-hint-color', tg.themeParams.hint_color || '#666666');
+        document.documentElement.style.setProperty('--tg-theme-link-color', tg.themeParams.link_color || '#660033');
+        document.documentElement.style.setProperty('--tg-theme-button-color', tg.themeParams.button_color || '#660033');
+        document.documentElement.style.setProperty('--tg-theme-button-text-color', tg.themeParams.button_text_color || '#FDFBD4');
+        document.documentElement.style.setProperty('--tg-theme-secondary-bg-color', tg.themeParams.secondary_bg_color || '#FFF9E6');
+        
+        // Set header color to match Telegram
+        tg.setHeaderColor(tg.themeParams.bg_color || '#FDFBD4');
+        
+        // Get Telegram user data (for contact form pre-fill)
+        const telegramUser = tg.initDataUnsafe?.user;
+        if (telegramUser) {
+            console.log('Telegram user:', telegramUser);
+            // Store for later use
+            window.telegramUser = telegramUser;
+        }
+    </script>
 </head>
 <body>
     <!-- Navbar -->
@@ -15,8 +51,6 @@
         <div class="container">
             <div class="navbar-brand">
                 <a href="{% url 'home' %}">
-                    <!-- If you have a logo, use this: -->
-                    <!-- <img src="{% static 'images/logo.png' %}" alt="Logo" class="logo"> -->
                     <span class="logo-text">🌸 Flower Shop</span>
                 </a>
             </div>
@@ -79,7 +113,7 @@
             <div class="footer-content">
                 <div class="footer-section">
                     <h3>🌸 Flower Shop</h3>
-                    <p>Beautiful artificial flowers and handcrafted souvenirs for every occasion. Quality craftsmanship since 2024.</p>
+                    <p>Beautiful artificial flowers and handcrafted souvenirs for every occasion.</p>
                 </div>
 
                 <div class="footer-section">
@@ -95,21 +129,13 @@
                 </div>
 
                 <div class="footer-section">
-                    <h4>Follow Us</h4>
-                    <div class="social-links">
-                        <a href="https://facebook.com" target="_blank" class="social-link" title="Facebook">
-                            <span class="social-icon">📘</span>
-                        </a>
-                        <a href="https://instagram.com" target="_blank" class="social-link" title="Instagram">
-                            <span class="social-icon">📷</span>
-                        </a>
-                        <a href="https://pinterest.com" target="_blank" class="social-link" title="Pinterest">
-                            <span class="social-icon">📌</span>
-                        </a>
-                        <a href="mailto:info@flowershop.com" class="social-link" title="Email">
-                            <span class="social-icon">✉️</span>
-                        </a>
-                    </div>
+                    <h4>Open in Telegram</h4>
+                    <p style="font-size: 0.9rem; color: var(--cream-light);">
+                        📱 Use our Mini App for a better mobile experience!
+                    </p>
+                    <a href="https://t.me/brother_shopbot" target="_blank" class="btn btn-secondary" style="margin-top: 0.5rem;">
+                        🤖 Open Telegram Bot
+                    </a>
                 </div>
             </div>
 
@@ -118,5 +144,33 @@
             </div>
         </div>
     </footer>
+
+    <!-- Telegram Back Button (for Mini App navigation) -->
+    <script>
+        // Show Telegram back button on product/category pages
+        document.addEventListener('DOMContentLoaded', function() {
+            if (window.Telegram && window.Telegram.WebApp) {
+                const tg = window.Telegram.WebApp;
+                
+                // Show back button on detail pages
+                const isDetailPage = document.querySelector('.product-detail') || document.querySelector('.category-header');
+                if (isDetailPage) {
+                    tg.BackButton.show();
+                    tg.BackButton.onClick(function() {
+                        window.history.back();
+                    });
+                }
+                
+                // Pre-fill contact form with Telegram user data
+                const contactForm = document.querySelector('.contact-form');
+                if (contactForm && window.telegramUser) {
+                    const nameInput = document.getElementById('contact-name');
+                    if (nameInput && !nameInput.value) {
+                        nameInput.value = `${window.telegramUser.first_name} ${window.telegramUser.last_name || ''}`.trim();
+                    }
+                }
+            }
+        });
+    </script>
 </body>
 </html>

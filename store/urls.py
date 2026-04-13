@@ -26,4 +26,9 @@ urlpatterns = [
     path('admin-panel/export-csv/', views.export_products_csv, name='export_products_csv'),
     path('admin-panel/import-csv/', views.import_products_csv, name='import_products_csv'),
     path('admin-panel/download-template/', views.download_csv_template, name='download_csv_template'),
+    
+    # Telegram Mini App API (Add these)
+    path('api/telegram/categories/', views.telegram_mini_app_categories, name='telegram_mini_app_categories'),
+    path('api/telegram/products/', views.telegram_mini_app_products, name='telegram_mini_app_products'),
+    path('api/telegram/product/<slug:slug>/', views.telegram_mini_app_product, name='telegram_mini_app_product'),
 ]
