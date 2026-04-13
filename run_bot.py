@@ -37,8 +37,8 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 # Bot configuration
-BOT_TOKEN = "8209937028:AAGYXVYvWBJ_rWTfLl9_ELKK43uAJAVwxHE"
-MINI_APP_URL = "https://brown-experts-hug.loca.lt"
+BOT_TOKEN = "YOUR_BOT_TOKEN"
+MINI_APP_URL = "npx localtunnel URL"
 
 BOT_COMMANDS = [
     ('start', 'Welcome message and main menu'),
