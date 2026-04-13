@@ -33,19 +33,6 @@ A Django-based informational shop for artificial flowers and souvenirs — with 
 
 ---
 
-## 📱 Telegram Shop Bot UI
-
-<p align="center">
-  <img width="45%" alt="image" src="https://github.com/user-attachments/assets/c3dd790f-2b1d-432e-857a-18dd3273895f"  style="border-radius: 15px; />
-  <img width="45%" alt="image" src="https://github.com/user-attachments/assets/fea0c96b-8c9c-46ef-a663-9ba41ef9310f"  style="border-radius: 15px;/><br><br>
-</p>
-
-<p align="center">
-  <img width="30%"  alt="image" src="https://github.com/user-attachments/assets/fd2b134e-95ba-4e0c-b14c-eeef8eab03f3"  style="border-radius: 15px;/>
-</p>
-     
----
-
 ## 🛠️ Tech Stack
 
 | Layer | Technology |
